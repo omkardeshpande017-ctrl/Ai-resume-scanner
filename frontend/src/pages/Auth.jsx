@@ -1,12 +1,13 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useNavigate } from 'react-router-dom';
 
 import { useAuth } from '../context/AuthContext';
+import { getErrorMessage } from '../services/api';
 
 export default function Auth({ mode = 'login' }) {
     const reg = mode === 'register';
 
-    const { login, register } = useAuth();
+    const { token, login, register } = useAuth();
     const nav = useNavigate();
 
     const [form, setForm] = useState({
@@ -17,6 +18,10 @@ export default function Auth({ mode = 'login' }) {
 
     const [err, setErr] = useState('');
     const [busy, setBusy] = useState(false);
+
+    if (token) {
+        return <Navigate to="/dashboard" replace />;
+    }
 
     const submit = async e => {
         e.preventDefault();
@@ -33,10 +38,7 @@ export default function Auth({ mode = 'login' }) {
 
             nav('/dashboard');
         } catch (x) {
-            setErr(
-                x.response?.data?.detail ||
-                'Something went wrong'
-            );
+            setErr(getErrorMessage(x, 'Something went wrong'));
         } finally {
             setBusy(false);
         }
@@ -61,7 +63,8 @@ export default function Auth({ mode = 'login' }) {
                 {reg && (
                     <input
                         required
-                        minLength="2"
+                        minLength={2}
+                        autoComplete="name"
                         className="mt-7 w-full rounded-xl bg-slate-900 p-3 outline-none ring-violet-500 focus:ring-2"
                         placeholder="Full name"
                         value={form.name}
@@ -77,6 +80,7 @@ export default function Auth({ mode = 'login' }) {
                 <input
                     required
                     type="email"
+                    autoComplete="email"
                     className="mt-4 w-full rounded-xl bg-slate-900 p-3 outline-none ring-violet-500 focus:ring-2"
                     placeholder="Email"
                     value={form.email}
@@ -90,10 +94,11 @@ export default function Auth({ mode = 'login' }) {
 
                 <input
                     required
-                    minLength="8"
+                    minLength={reg ? 8 : undefined}
                     type="password"
+                    autoComplete={reg ? 'new-password' : 'current-password'}
                     className="mt-4 w-full rounded-xl bg-slate-900 p-3 outline-none ring-violet-500 focus:ring-2"
-                    placeholder="Password (8+ characters)"
+                    placeholder={reg ? 'Password (8+ characters)' : 'Password'}
                     value={form.password}
                     onChange={e =>
                         setForm({

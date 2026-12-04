@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 
-import api from '../services/api';
+import api, { getErrorMessage } from '../services/api';
 import ScoreRing from '../components/ScoreRing';
 
 const tabs = [
@@ -22,16 +22,15 @@ export default function Analysis() {
     const [tab, setTab] = useState('Overview');
     const [job, setJob] = useState('');
     const [match, setMatch] = useState(null);
+    const [matchBusy, setMatchBusy] = useState(false);
     const [err, setErr] = useState('');
+    const [matchError, setMatchError] = useState('');
 
     useEffect(() => {
         api.get(`/resume/${id}`)
             .then(r => setD(r.data))
             .catch(e =>
-                setErr(
-                    e.response?.data?.detail ||
-                    'Unable to load analysis'
-                )
+                setErr(getErrorMessage(e, 'Unable to load analysis'))
             );
     }, [id]);
 
@@ -220,8 +219,10 @@ export default function Analysis() {
                         />
 
                         <button
+                            disabled={matchBusy}
                             onClick={async () => {
-                                setErr('');
+                                setMatchError('');
+                                setMatchBusy(true);
 
                                 try {
                                     const r = await api.post(
@@ -233,20 +234,21 @@ export default function Analysis() {
 
                                     setMatch(r.data);
                                 } catch (e) {
-                                    setErr(
-                                        e.response?.data?.detail ||
-                                        'Job matching failed'
+                                    setMatchError(
+                                        getErrorMessage(e, 'Job matching failed')
                                     );
+                                } finally {
+                                    setMatchBusy(false);
                                 }
                             }}
                             className="btn gradient mt-4"
                         >
-                            Analyze job match
+                            {matchBusy ? 'Analyzing…' : 'Analyze job match'}
                         </button>
 
-                        {err && (
+                        {matchError && (
                             <p className="mt-3 text-sm text-red-300">
-                                {err}
+                                {matchError}
                             </p>
                         )}
                     </div>
@@ -367,7 +369,7 @@ export default function Analysis() {
                             key={i}
                         >
                             <span className="mr-3 text-violet-400">
-                                0{i + 1}
+                                {String(i + 1).padStart(2, '0')}
                             </span>
                             {r}
                         </div>

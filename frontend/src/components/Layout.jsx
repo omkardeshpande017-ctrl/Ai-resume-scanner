@@ -77,6 +77,50 @@ export default function Layout({ children }) {
                 </div>
             </aside>
 
+            <header className="sticky top-0 z-20 flex items-center justify-between border-b border-slate-800/70 bg-slate-950/90 px-4 py-3 backdrop-blur lg:hidden">
+                <Link
+                    to="/dashboard"
+                    className="flex items-center gap-2 text-lg font-black"
+                >
+                    <span className="gradient grid h-8 w-8 place-items-center rounded-lg">
+                        <FileSearch size={17} />
+                    </span>
+                    ResumeAI
+                </Link>
+
+                <div className="flex items-center gap-2">
+                    <Link
+                        to="/dashboard"
+                        className={`rounded-lg px-3 py-1.5 text-sm ${
+                            loc.pathname === '/dashboard'
+                                ? 'bg-white/10 text-white'
+                                : 'text-slate-400'
+                        }`}
+                    >
+                        Dashboard
+                    </Link>
+                    <Link
+                        to="/scan"
+                        className={`rounded-lg px-3 py-1.5 text-sm ${
+                            loc.pathname === '/scan'
+                                ? 'bg-white/10 text-white'
+                                : 'text-slate-400'
+                        }`}
+                    >
+                        Scan
+                    </Link>
+                    <button
+                        onClick={() => {
+                            logout();
+                            nav('/');
+                        }}
+                        className="rounded-lg px-3 py-1.5 text-sm text-slate-400 hover:bg-white/5"
+                    >
+                        Logout
+                    </button>
+                </div>
+            </header>
+
             <main className="min-h-screen lg:ml-64">
                 <div className="mx-auto max-w-7xl p-5 md:p-8">
                     {children}

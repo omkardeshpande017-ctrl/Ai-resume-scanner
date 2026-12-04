@@ -8,21 +8,27 @@ import {
     Trash2
 } from 'lucide-react';
 
-import api from '../services/api';
+import api, { getErrorMessage } from '../services/api';
 import ScoreRing from '../components/ScoreRing';
 
 export default function Dashboard() {
     const [d, setD] = useState(null);
     const [resumes, setResumes] = useState([]);
+    const [err, setErr] = useState('');
 
     const load = async () => {
-        const [a, b] = await Promise.all([
-            api.get('/dashboard'),
-            api.get('/resume')
-        ]);
+        setErr('');
+        try {
+            const [a, b] = await Promise.all([
+                api.get('/dashboard'),
+                api.get('/resume')
+            ]);
 
-        setD(a.data);
-        setResumes(b.data);
+            setD(a.data);
+            setResumes(b.data);
+        } catch (e) {
+            setErr(getErrorMessage(e, 'Unable to load dashboard'));
+        }
     };
 
     useEffect(() => {
@@ -32,9 +38,24 @@ export default function Dashboard() {
     const del = async id => {
         if (!confirm('Delete this resume?')) return;
 
-        await api.delete(`/resume/${id}`);
-        load();
+        try {
+            await api.delete(`/resume/${id}`);
+            load();
+        } catch (e) {
+            setErr(getErrorMessage(e, 'Unable to delete resume'));
+        }
     };
+
+    if (err && !d) {
+        return (
+            <div className="glass card max-w-lg">
+                <p className="text-sm text-red-300">{err}</p>
+                <button onClick={load} className="btn gradient mt-4">
+                    Retry
+                </button>
+            </div>
+        );
+    }
 
     if (!d) {
         return (
@@ -69,6 +90,12 @@ export default function Dashboard() {
                     New scan
                 </Link>
             </div>
+
+            {err && (
+                <p className="mt-4 rounded-lg bg-red-500/10 p-3 text-sm text-red-300">
+                    {err}
+                </p>
+            )}
 
             <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 <div className="glass card">

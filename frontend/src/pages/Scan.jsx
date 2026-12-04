@@ -6,7 +6,12 @@ import {
 } from 'lucide-react';
 
 import { useNavigate } from 'react-router-dom';
-import api from '../services/api';
+import api, { getErrorMessage } from '../services/api';
+
+const ALLOWED_TYPES = [
+    'application/pdf',
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+];
 
 export default function Scan() {
     const [file, setFile] = useState(null);
@@ -21,12 +26,10 @@ export default function Scan() {
 
         if (!f) return;
 
-        if (
-            ![
-                'application/pdf',
-                'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
-            ].includes(f.type)
-        ) {
+        const hasValidExt = /\.(pdf|docx)$/i.test(f.name || '');
+        const hasValidType = ALLOWED_TYPES.includes(f.type);
+
+        if (!hasValidType && !hasValidExt) {
             setErr(
                 'Only PDF and DOCX files are supported.'
             );
@@ -45,27 +48,17 @@ export default function Scan() {
         if (!file) return;
 
         setBusy(true);
+        setErr('');
 
         try {
             const fd = new FormData();
             fd.append('file', file);
 
-            const r = await api.post(
-                '/resume/upload',
-                fd,
-                {
-                    headers: {
-                        'Content-Type': 'multipart/form-data'
-                    }
-                }
-            );
+            const r = await api.post('/resume/upload', fd);
 
             nav(`/analysis/${r.data.id}`);
         } catch (e) {
-            setErr(
-                e.response?.data?.detail ||
-                'Upload failed'
-            );
+            setErr(getErrorMessage(e, 'Upload failed'));
         } finally {
             setBusy(false);
         }

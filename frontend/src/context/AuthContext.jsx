@@ -1,6 +1,7 @@
 import {
     createContext,
     useContext,
+    useEffect,
     useState
 } from 'react';
 
@@ -15,8 +16,21 @@ export function AuthProvider({ children }) {
 
     const [user, setUser] = useState(null);
 
+    useEffect(() => {
+        const onUnauthorized = () => {
+            setToken(null);
+            setUser(null);
+        };
+
+        window.addEventListener('auth:unauthorized', onUnauthorized);
+        return () => window.removeEventListener('auth:unauthorized', onUnauthorized);
+    }, []);
+
     const login = async (data) => {
-        const r = await api.post('/auth/login', data);
+        const r = await api.post('/auth/login', {
+            email: data.email.trim(),
+            password: data.password
+        });
 
         localStorage.setItem(
             'resume_token',
@@ -27,7 +41,11 @@ export function AuthProvider({ children }) {
     };
 
     const register = async (data) => {
-        const r = await api.post('/auth/register', data);
+        const r = await api.post('/auth/register', {
+            name: data.name.trim(),
+            email: data.email.trim(),
+            password: data.password
+        });
 
         localStorage.setItem(
             'resume_token',
