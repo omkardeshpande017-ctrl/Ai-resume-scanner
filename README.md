@@ -1,5 +1,7 @@
 # AI-Powered Resume Scanner & Job Match Analyzer
 
+**[Open the live ResumeAI app](https://ai-resume-scanner-0zq2.onrender.com/)**
+
 A full-stack resume intelligence application that accepts PDF/DOCX resumes, extracts real document text, detects skills, runs ATS-style checks, calculates transparent scores, and compares a resume with a job description using local NLP. An optional OpenAI integration can add grounded LLM recommendations when an API key is configured.
 
 ## Stack
